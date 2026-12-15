@@ -1,7 +1,29 @@
-<app-card title="Soovitatud koht" icon="fa-solid fa-star" titleColor="var(--ion-color-primary)">
-  <div class="place-info">
-    <h2>{{ place.name }}</h2>
-    <p>{{ place.aadress }}</p>
+@if (place) {
+  <div class="card recommended-card">
+    <h2 class="card-title"><i class="fa-solid fa-star"></i> Soovitatud koht</h2>
+
+    <div class="place-info">
+      <h3>{{ place.name }}</h3>
+      @if (place.address) {
+        <p>{{ place.address }}</p>
+      }
+      <p class="place-source">
+        @switch (place.source) {
+          @case ("bucket") {
+            Sinu bucket listist
+          }
+          @case ("nearby") {
+            Sinu lähedal
+          }
+          @default {
+            Juhuslik koht
+          }
+        }
+      </p>
+    </div>
+
+    <ion-button class="form-button" expand="block" (click)="showOnMap()">
+      VAATA KAARDIL
+    </ion-button>
   </div>
-  <ion-button expand="block" color="primary">VAATA KAARDIL</ion-button>
-</app-card>
+}

@@ -1,6 +1,7 @@
-import { AfterViewInit, Component } from '@angular/core';
+import { AfterViewInit, Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
+import { ActivatedRoute } from '@angular/router';
 import {
   IonContent,
   IonSearchbar,
@@ -19,6 +20,12 @@ import { BucketListService } from '@app/core/services/bucket-list';
 const DEFAULT_LAT = 59.437;
 const DEFAULT_LNG = 24.7536;
 
+interface FocusTarget {
+  lat: number;
+  lng: number;
+  name: string;
+}
+
 @Component({
   selector: 'app-discover',
   templateUrl: './discover.page.html',
@@ -36,11 +43,17 @@ const DEFAULT_LNG = 24.7536;
     IonItem,
   ],
 })
-export class DiscoverPage implements AfterViewInit {
+export class DiscoverPage implements OnInit, AfterViewInit {
   private map!: L.Map;
   private savedPlaceKeys = new Set<string>();
 
+  // a place the map should open on (from the home page card)
+  private pendingFocus: FocusTarget | null = null;
+  private hasFocusTarget = false;
+  private focusMarker?: L.Marker;
+
   constructor(
+    private route: ActivatedRoute,
     private userLocationService: UserLocationService,
     private placesService: PlacesService,
     private bucketListService: BucketListService,
@@ -74,6 +87,18 @@ export class DiscoverPage implements AfterViewInit {
     this.showResults = false;
   }
 
+  ngOnInit() {
+    this.route.queryParamMap.subscribe((params) => {
+      if (!params.has('lat') || !params.has('lng')) return;
+
+      const lat = Number(params.get('lat'));
+      const lng = Number(params.get('lng'));
+      if (!Number.isFinite(lat) || !Number.isFinite(lng)) return;
+
+      this.focusOn({ lat, lng, name: params.get('name') ?? '' });
+    });
+  }
+
   async ionViewWillEnter() {
     this.savedPlaceKeys = await this.bucketListService.getSavedPlaceKeys();
   }
@@ -87,17 +112,61 @@ export class DiscoverPage implements AfterViewInit {
       shadowUrl: 'assets/leaflet/marker-shadow.png',
     });
 
-    this.map = L.map('map').setView([DEFAULT_LAT, DEFAULT_LNG], 14);
+    // open straight on the requested place if there is one
+    const start = this.pendingFocus
+      ? { lat: this.pendingFocus.lat, lng: this.pendingFocus.lng, zoom: 17 }
+      : { lat: DEFAULT_LAT, lng: DEFAULT_LNG, zoom: 14 };
+
+    this.map = L.map('map').setView([start.lat, start.lng], start.zoom);
 
     L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
       maxZoom: 19,
+      attribution: '© OpenStreetMap contributors',
     }).addTo(this.map);
 
     setTimeout(() => {
       this.map.invalidateSize();
+
+      if (this.pendingFocus) {
+        this.showFocus(this.pendingFocus, false);
+        this.pendingFocus = null;
+      }
     }, 100);
 
     this.loadUserLocation();
+  }
+
+  private focusOn(target: FocusTarget) {
+    this.hasFocusTarget = true;
+
+    if (!this.map) {
+      // the map isn't created yet, ngAfterViewInit will pick this up
+      this.pendingFocus = target;
+      return;
+    }
+
+    this.showFocus(target, true);
+  }
+
+  private showFocus(target: FocusTarget, animate: boolean) {
+    this.focusMarker?.remove();
+
+    this.focusMarker = L.marker([target.lat, target.lng]).addTo(this.map);
+
+    if (target.name) {
+      // a DOM element, not an HTML string, so the name can't inject markup
+      const label = document.createElement('strong');
+      label.textContent = target.name;
+      this.focusMarker.bindPopup(label);
+    }
+
+    if (animate) {
+      this.map.once('moveend', () => this.focusMarker?.openPopup());
+      this.map.flyTo([target.lat, target.lng], 17, { duration: 1.5 });
+    } else {
+      this.map.setView([target.lat, target.lng], 17);
+      this.focusMarker.openPopup();
+    }
   }
 
   private async loadUserLocation() {
@@ -106,7 +175,10 @@ export class DiscoverPage implements AfterViewInit {
       const lat = position.coords.latitude;
       const lng = position.coords.longitude;
 
-      this.map.setView([lat, lng], 14);
+      // don't pull the map away from a place the user asked to see
+      if (!this.hasFocusTarget) {
+        this.map.setView([lat, lng], 14);
+      }
       this.map.invalidateSize();
 
       const userIcon = L.icon({
@@ -137,6 +209,7 @@ export class DiscoverPage implements AfterViewInit {
     try {
       this.places = await this.placesService.getPlaces(lat, lng);
 
+      // load which places are already saved, once, up front
       this.savedPlaceKeys = await this.bucketListService.getSavedPlaceKeys();
 
       this.places.forEach((place) => {

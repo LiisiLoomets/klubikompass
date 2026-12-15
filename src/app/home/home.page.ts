@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ViewChild } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { IonContent } from '@ionic/angular/standalone';
@@ -22,4 +22,11 @@ import { DailyQuoteCardComponent } from '@app/components/daily-quote-card/daily-
 })
 export class HomePage implements OnInit {
   async ngOnInit() {}
+
+  @ViewChild(RecommendedPlaceCardComponent)
+  recommended?: RecommendedPlaceCardComponent;
+
+  ionViewWillEnter() {
+    this.recommended?.refresh();
+  }
 }

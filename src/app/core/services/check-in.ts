@@ -212,6 +212,24 @@ export class CheckInService {
     }
   }
 
+  async getVisitedPlaceKeys(): Promise<Set<string>> {
+    const userId = await this.getUserId();
+
+    const { data, error } = await this.supabaseService.client
+      .from('check_ins')
+      .select('latitude, longitude')
+      .eq('user_id', userId)
+      .not('latitude', 'is', null)
+      .not('longitude', 'is', null)
+      .limit(1000);
+
+    if (error) throw error;
+
+    return new Set(
+      (data ?? []).map((row) => `${row.latitude},${row.longitude}`),
+    );
+  }
+
   private async getUserId(): Promise<string> {
     const { data } = await this.supabaseService.client.auth.getUser();
     if (!data.user) throw new Error('Not logged in');
