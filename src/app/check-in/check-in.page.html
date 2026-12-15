@@ -19,15 +19,13 @@
           <ion-label>{{ place.name }}</ion-label>
           <ion-note slot="end">{{ place.type }}</ion-note>
         </ion-item>
-        }
-
-        @if (canAddCustomPlace) {
-          <ion-item button class="place-add" (click)="selectCustomPlace()">
-            <ion-label>
-              <i class="fa-solid fa-plus"></i>
-              Lisa uus koht: {{ searchQuery.trim() }}
-            </ion-label>
-          </ion-item>
+        } @if (canAddCustomPlace) {
+        <ion-item button class="place-add" (click)="selectCustomPlace()">
+          <ion-label>
+            <i class="fa-solid fa-plus"></i>
+            Lisa uus koht: {{ searchQuery.trim() }}
+          </ion-label>
+        </ion-item>
         }
       </ion-list>
       }
@@ -72,29 +70,32 @@
           <i [class]="mood.icon"></i>
           } {{ mood.label }}
         </button>
-        }
-
-        @if (addingGroup === 'mood') {
-          <span class="chip-input">
-            <input 
-              #chipInput
-              type="text"
-              maxLength="20"
-              placeholder="Uus tuju"
-              [(ngModel)]="newChipText"
-              (keydown.enter)="confirmAdding()"
-              (keydown.escape)="cancelAdding()" />
-            <button type="button" aria-label="Lisa" (click)="confirmAdding()">
-              <i class="fa-solid fa-check"></i>
-            </button>
-            <button type="button" aria-label="Tühista" (click)="cancelAdding()">
-              <i class="fa-solid fa-xmark"></i>
-            </button>
-          </span>
-        } @else {
-          <button type="button" class="chip chip-add" (click)="startAdding('mood')">
-            <i class="fa-solid fa-plus"></i> Lisa
+        } @if (addingGroup === 'mood') {
+        <span class="chip-input">
+          <input
+            #chipInput
+            type="text"
+            maxlength="20"
+            placeholder="Uus tuju"
+            [(ngModel)]="newChipText"
+            (keydown.enter)="confirmAdding()"
+            (keydown.escape)="cancelAdding()"
+          />
+          <button type="button" aria-label="Lisa" (click)="confirmAdding()">
+            <i class="fa-solid fa-check"></i>
           </button>
+          <button type="button" aria-label="Tühista" (click)="cancelAdding()">
+            <i class="fa-solid fa-xmark"></i>
+          </button>
+        </span>
+        } @else {
+        <button
+          type="button"
+          class="chip chip-add"
+          (click)="startAdding('mood')"
+        >
+          <i class="fa-solid fa-plus"></i> Lisa
+        </button>
         }
       </div>
 
@@ -111,84 +112,93 @@
           <i [class]="drink.icon"></i>
           } {{ drink.label }}
         </button>
-        }
-
-        @if (addingGroup === 'drink') {
-          <span class="chip-input">
-            <input 
-              #chipInput
-              type="text"
-              maxLength="20"
-              placeholder="Uus jook"
-              [(ngModel)]="newChipText"
-              (keydown.enter)="confirmAdding()"
-              (keydown.escape)="cancelAdding()" />
-            <button type="button" aria-label="Lisa" (click)="confirmAdding()">
-              <i class="fa-solid fa-check"></i>
-            </button>
-            <button type="button" aria-label="Tühista" (click)="cancelAdding()">
-              <i class="fa-solid fa-xmark"></i>
-            </button>
-          </span>
-        } @else {
-          <button type="button" class="chip chip-add" (click)="startAdding('drink')">
-            <i class="fa-solid fa-plus"></i> Lisa
+        } @if (addingGroup === 'drink') {
+        <span class="chip-input">
+          <input
+            #chipInput
+            type="text"
+            maxlength="20"
+            placeholder="Uus jook"
+            [(ngModel)]="newChipText"
+            (keydown.enter)="confirmAdding()"
+            (keydown.escape)="cancelAdding()"
+          />
+          <button type="button" aria-label="Lisa" (click)="confirmAdding()">
+            <i class="fa-solid fa-check"></i>
           </button>
+          <button type="button" aria-label="Tühista" (click)="cancelAdding()">
+            <i class="fa-solid fa-xmark"></i>
+          </button>
+        </span>
+        } @else {
+        <button
+          type="button"
+          class="chip chip-add"
+          (click)="startAdding('drink')"
+        >
+          <i class="fa-solid fa-plus"></i> Lisa
+        </button>
         }
       </div>
 
       <p class="chip-group-label">Märkmed</p>
       <ion-item class="form-input">
         <ion-textarea
-        [(ngModel)]="note"
-        name="note"
-        [autoGrow]="true"
-        rows="2"
-        maxlength="280"
-        placeholder="Lisa lühike kommentaar">
+          [(ngModel)]="note"
+          name="note"
+          [autoGrow]="true"
+          rows="2"
+          maxlength="280"
+          placeholder="Lisa lühike kommentaar"
+        >
         </ion-textarea>
       </ion-item>
     </div>
 
     <div class="card">
-      <h2 class="card-title">
-        <i class="fa-regular fa-camera"></i> Pilt
-      </h2>
+      <h2 class="card-title"><i class="fa-regular fa-camera"></i> Pilt</h2>
 
-      @if (photoPreview) {
-        <div class="photo-preview">
-          <img [src]="photoPreview" alt="Check-in pilt" />
-          <button 
-            type="button"
-            class="photo-remove"
-            aria-label="Eemalda pilt"
-            (click)="removePhoto()">
-            <i class="fa-solid fa-xmark"></i>
-          </button>
-        </div>
-      } @else {
-        <button type="button" class="photo-add" (click)="pickPhoto()">
-          <i class="fa-regular fa-camera"></i>
-          <span>
-            <strong>Lisa pilt</strong>
-          </span>
+      @if (photoLoading) {
+      <div class="photo-loading">
+        <ion-spinner name="crescent"></ion-spinner>
+        <span>Laen pilti...</span>
+      </div>
+      } @else if (photoPreview) {
+      <div class="photo-preview">
+        <img [src]="photoPreview" alt="Check-in pilt" />
+        <button
+          type="button"
+          class="photo-remove"
+          aria-label="Eemalda pilt"
+          (click)="removePhoto()"
+        >
+          <i class="fa-solid fa-xmark"></i>
         </button>
+      </div>
+      } @else {
+      <button type="button" class="photo-add" (click)="pickPhoto()">
+        <i class="fa-solid fa-camera"></i>
+        <span>
+          <strong>Lisa pilt</strong>
+          <small>Valikuline</small>
+        </span>
+      </button>
       }
     </div>
 
     @if (errorMessage) {
-      <ion-text color="danger">
-        <p class="error">{{ errorMessage }}</p>
-      </ion-text>
+    <ion-text color="danger">
+      <p class="error">{{ errorMessage }}</p>
+    </ion-text>
     }
 
-    <ion-button 
+    <ion-button
       class="form-button"
       expand="block"
       [disabled]="saving"
-      (click)="onSave()">
+      (click)="onSave()"
+    >
       @if (saving) { Salvestan... } @else { SALVESTA CHECK-IN }
     </ion-button>
-
   </div>
 </ion-content>

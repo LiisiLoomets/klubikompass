@@ -2,20 +2,7 @@ import { Component, ElementRef, OnInit, ViewChild } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
-import {
-  IonContent,
-  IonSearchbar,
-  IonList,
-  IonItem,
-  IonLabel,
-  IonNote,
-  IonInput,
-  IonTextarea,
-  ToastController,
-  IonText,
-  IonButton,
-  ActionSheetController,
-} from '@ionic/angular/standalone';
+import { IonContent, IonSearchbar, IonList, IonItem, IonLabel, IonNote, IonInput, IonTextarea, ToastController, IonText, IonButton, ActionSheetController, IonSpinner } from '@ionic/angular/standalone';
 import { Camera } from '@capacitor/camera';
 import { HeaderComponent } from '@app/components/header/header.component';
 import { UserLocationService } from '@app/core/services/user-location';
@@ -72,7 +59,8 @@ const MAX_PHOTO_BYTES = 5 * 1024 * 1024;
     IonTextarea,
     IonText,
     IonButton,
-  ],
+    IonSpinner
+],
 })
 export class CheckInPage implements OnInit {
   @ViewChild('chipInput') chipInput?: ElementRef<HTMLInputElement>;
@@ -96,6 +84,7 @@ export class CheckInPage implements OnInit {
 
   photoBlob: Blob | null = null;
   photoPreview: string | null = null;
+  photoLoading = false;
 
   addingGroup: ChipGroup | null = null;
   newChipText = '';
@@ -273,6 +262,8 @@ export class CheckInPage implements OnInit {
     const { data } = await sheet.onDidDismiss();
     if (!data?.source) return;
 
+    this.photoLoading = true;
+
     try {
       const options = {
         quality: 70,
@@ -296,7 +287,7 @@ export class CheckInPage implements OnInit {
         return;
       }
 
-      this.removePhoto();
+      this.removePhoto(); // frees the previous preview, if any
       this.photoBlob = blob;
       this.photoPreview = URL.createObjectURL(blob);
       this.errorMessage = '';
@@ -305,6 +296,8 @@ export class CheckInPage implements OnInit {
 
       console.error('Photo failed: ', err);
       this.errorMessage = 'Pildi lisamine ebaõnnestus';
+    } finally {
+      this.photoLoading = false;
     }
   }
 
