@@ -34,6 +34,32 @@ export class PlacesService {
     return this.inflight;
   }
 
+  // used when there is no location: places from anywhere in the table
+  async getAnyPlaces(limit = 500): Promise<Place[]> {
+    const { data, error } = await this.supabaseService.client
+      .from('places')
+      .select('osm_id, name, type, latitude, longitude, address')
+      .neq('name', 'Tundmatu koht') // unnamed places make poor suggestions
+      .order('osm_id')
+      .limit(limit);
+
+    if (error || !data) {
+      console.error('Failed to load places:', error);
+      return [];
+    }
+
+    return data.map(
+      (row): Place => ({
+        id: String(row.osm_id),
+        name: row.name,
+        type: row.type,
+        lat: row.latitude,
+        lng: row.longitude,
+        address: row.address ?? undefined,
+      }),
+    );
+  }
+
   private async loadPlaces(lat: number, lng: number): Promise<Place[]> {
     const cached = await this.getCached();
     let cacheDistance = Infinity;
