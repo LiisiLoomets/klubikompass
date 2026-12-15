@@ -121,6 +121,11 @@ ion-searchbar {
     color: var(--ion-color-secondary);
   }
 
+  span {
+    display: flex;
+    flex-direction: column;
+  }
+
   small {
     color: var(--app-text-secondary);
     font-size: 0.75rem;
@@ -150,4 +155,22 @@ ion-searchbar {
   background: rgba(0, 0, 0, 0.6);
   color: white;
   cursor: pointer;
+}
+
+.photo-loading {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--app-space-md);
+  width: 100%;
+  padding: var(--app-space-lg);
+  border: 1px dashed var(--ion-color-secondary);
+  border-radius: var(--app-radius-md);
+  background: var(--app-field-background);
+  color: var(--app-text-secondary);
+  font-size: var(--app-font-size-sm);
+
+  ion-spinner {
+    color: var(--ion-color-primary);
+  }
 }
