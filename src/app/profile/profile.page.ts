@@ -1,7 +1,12 @@
 import { Component } from '@angular/core';
-import { CommonModule } from '@angular/common';
 import { Router } from '@angular/router';
-import { IonContent, IonButton, IonSpinner } from '@ionic/angular/standalone';
+import {
+  IonContent,
+  IonButton,
+  IonSpinner,
+  AlertController,
+  ToastController,
+} from '@ionic/angular/standalone';
 import { HeaderComponent } from '@app/components/header/header.component';
 import { CheckInCardComponent } from '@app/components/check-in-card/check-in-card.component';
 import { AuthService } from '@app/core/services/auth';
@@ -34,12 +39,13 @@ export class ProfilePage {
   hasMore = false;
   errorMessage = '';
 
-  private page = 0;
   private loadedOnce = false;
 
   constructor(
     private authService: AuthService,
     private router: Router,
+    private alertController: AlertController,
+    private toastController: ToastController,
     private checkInService: CheckInService,
     private profileService: ProfileService,
   ) {}
@@ -51,7 +57,6 @@ export class ProfilePage {
   private async load() {
     if (!this.loadedOnce) this.loading = true;
     this.errorMessage = '';
-    this.page = 0;
 
     try {
       const [username, stats, checkIns] = await Promise.all([
@@ -78,11 +83,11 @@ export class ProfilePage {
     this.loadingMore = true;
 
     try {
+      // continue after what is already on screen, so deleted posts don't shift the pages
       const next = await this.checkInService.getMyCheckIns(
-        this.page + 1,
+        this.checkIns.length,
         PAGE_SIZE,
       );
-      this.page++;
       this.checkIns = [...this.checkIns, ...next];
       this.hasMore = next.length === PAGE_SIZE;
     } catch (err) {
@@ -90,6 +95,42 @@ export class ProfilePage {
     } finally {
       this.loadingMore = false;
     }
+  }
+
+  async onDelete(item: CheckInPost) {
+    const alert = await this.alertController.create({
+      header: 'Kustuta check-in?',
+      message: `"${item.placeName}" kustutatakse jäädavalt.`,
+      buttons: [
+        { text: 'Tühista', role: 'cancel' },
+        { text: 'Kustuta', role: 'destructive' },
+      ],
+    });
+    await alert.present();
+
+    const { role } = await alert.onDidDismiss();
+    if (role !== 'destructive') return;
+
+    try {
+      await this.checkInService.deleteCheckIn(item.id);
+
+      this.checkIns = this.checkIns.filter((c) => c.id !== item.id);
+      this.stats = await this.checkInService.getMyStats();
+
+      await this.showToast('Check-in kustutatud');
+    } catch (err) {
+      console.error('Failed to delete check-in:', err);
+      await this.showToast('Kustutamine ebaõnnestus');
+    }
+  }
+
+  private async showToast(message: string) {
+    const toast = await this.toastController.create({
+      message,
+      duration: 2000,
+      position: 'bottom',
+    });
+    await toast.present();
   }
 
   async onLogout() {

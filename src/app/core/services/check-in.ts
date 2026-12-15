@@ -140,10 +140,9 @@ export class CheckInService {
     };
   }
 
-  async getMyCheckIns(page = 0, pageSize = 20): Promise<CheckInPost[]> {
+  async getMyCheckIns(offset = 0, limit = 20): Promise<CheckInPost[]> {
     const client = this.supabaseService.client;
     const userId = await this.getUserId();
-    const from = page * pageSize;
 
     const { data, error } = await client
       .from('check_ins')
@@ -153,7 +152,7 @@ export class CheckInService {
       .eq('user_id', userId)
       .order('visited_at', { ascending: false })
       .order('created_at', { ascending: false })
-      .range(from, from + pageSize - 1);
+      .range(offset, offset + limit - 1);
 
     if (error) throw error;
 
@@ -188,6 +187,29 @@ export class CheckInService {
       moods: (row.check_in_moods ?? []).map((m: any) => m.mood),
       drinks: (row.check_in_drinks ?? []).map((d: any) => d.drink),
     }));
+  }
+
+  async deleteCheckIn(id: string): Promise<void> {
+    const client = this.supabaseService.client;
+
+    const { data, error } = await client
+      .from('check_ins')
+      .delete()
+      .eq('id', id)
+      .select('image_url');
+
+    if (error) throw error;
+
+    if (!data?.length) throw new Error('Check-in was not deleted');
+
+    const imagePath = data[0].image_url;
+    if (imagePath) {
+      const { error: removeError } = await client.storage
+        .from(PHOTO_BUCKET)
+        .remove([imagePath]);
+
+      if (removeError) console.error('Photo was not removed:', removeError);
+    }
   }
 
   private async getUserId(): Promise<string> {

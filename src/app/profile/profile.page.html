@@ -73,7 +73,10 @@
       <p class="state-subtext">Lisa esimene "Lisa" vahelehelt</p>
     </div>
     } @else { @for (item of checkIns; track item.id) {
-    <app-check-in-card [checkIn]="item"></app-check-in-card>
+    <app-check-in-card 
+      [checkIn]="item"
+      [deletable]="true"
+      (deleteRequested)="onDelete($event)"></app-check-in-card>
     } @if (hasMore) {
     <ion-button
       fill="clear"

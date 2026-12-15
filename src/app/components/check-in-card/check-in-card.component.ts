@@ -1,4 +1,4 @@
-import { Component, Input } from '@angular/core';
+import { Component, EventEmitter, Input, Output } from '@angular/core';
 import { DatePipe } from '@angular/common';
 import { CheckInPost } from '@app/models/check-in.model';
 
@@ -11,4 +11,7 @@ import { CheckInPost } from '@app/models/check-in.model';
 })
 export class CheckInCardComponent {
   @Input({ required: true }) checkIn!: CheckInPost;
+
+  @Input() deletable = false;
+  @Output() deleteRequested = new EventEmitter<CheckInPost>();
 }
