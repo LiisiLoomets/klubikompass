@@ -1,5 +1,5 @@
 import { Component } from '@angular/core';
-import { Router } from '@angular/router';
+import { RouterLink } from '@angular/router';
 import {
   IonContent,
   IonButton,
@@ -9,8 +9,8 @@ import {
 } from '@ionic/angular/standalone';
 import { HeaderComponent } from '@app/components/header/header.component';
 import { CheckInCardComponent } from '@app/components/check-in-card/check-in-card.component';
-import { AuthService } from '@app/core/services/auth';
 import { CheckInService, MyStats } from '@app/core/services/check-in';
+import { FriendsService } from '@app/core/services/friends';
 import { ProfileService } from '@app/core/services/profile';
 import { CheckInPost } from '@app/models/check-in.model';
 
@@ -25,6 +25,7 @@ const PAGE_SIZE = 20;
     IonContent,
     IonButton,
     IonSpinner,
+    RouterLink,
     HeaderComponent,
     CheckInCardComponent,
   ],
@@ -33,6 +34,8 @@ export class ProfilePage {
   username = '';
   stats: MyStats = { total: 0, distinctPlaces: 0, thisMonth: 0, topPlaces: [] };
   checkIns: CheckInPost[] = [];
+  friendCount = 0;
+  incomingCount = 0;
 
   loading = true;
   loadingMore = false;
@@ -42,11 +45,10 @@ export class ProfilePage {
   private loadedOnce = false;
 
   constructor(
-    private authService: AuthService,
-    private router: Router,
     private alertController: AlertController,
     private toastController: ToastController,
     private checkInService: CheckInService,
+    private friendsService: FriendsService,
     private profileService: ProfileService,
   ) {}
 
@@ -59,15 +61,20 @@ export class ProfilePage {
     this.errorMessage = '';
 
     try {
-      const [username, stats, checkIns] = await Promise.all([
-        this.profileService.getMyUsername(),
-        this.checkInService.getMyStats(),
-        this.checkInService.getMyCheckIns(0, PAGE_SIZE),
-      ]);
+      const [username, stats, checkIns, friendCount, incomingCount] =
+        await Promise.all([
+          this.profileService.getMyUsername(),
+          this.checkInService.getMyStats(),
+          this.checkInService.getMyCheckIns(0, PAGE_SIZE),
+          this.friendsService.getFriendCount().catch(() => 0),
+          this.friendsService.getIncomingCount().catch(() => 0),
+        ]);
 
       this.username = username;
       this.stats = stats;
       this.checkIns = checkIns;
+      this.friendCount = friendCount;
+      this.incomingCount = incomingCount;
       this.hasMore = checkIns.length === PAGE_SIZE;
       this.loadedOnce = true;
     } catch (err) {
@@ -131,10 +138,5 @@ export class ProfilePage {
       position: 'bottom',
     });
     await toast.present();
-  }
-
-  async onLogout() {
-    await this.authService.logout();
-    this.router.navigateByUrl('/login', { replaceUrl: true });
   }
 }

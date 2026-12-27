@@ -1,0 +1,74 @@
+ion-searchbar {
+  --background: var(--app-field-background);
+  --color: var(--ion-text-color);
+  --border-radius: var(--app-radius-sm);
+  --box-shadow: inset 0 0 0 1px var(--app-field-border);
+  padding: 0;
+}
+
+.person-row {
+  display: flex;
+  align-items: center;
+  gap: var(--app-space-md);
+  padding: var(--app-space-sm) 0;
+
+  & + .person-row {
+    border-top: 1px solid var(--ion-border-color);
+  }
+}
+
+.avatar {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: var(--ion-color-primary);
+  color: white;
+  font-weight: var(--app-font-weight-bold);
+}
+
+.person-name {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--ion-text-color);
+}
+
+.row-actions {
+  display: flex;
+  flex-shrink: 0;
+  gap: var(--app-space-xs);
+}
+
+ion-button {
+  margin: 0;
+  --border-radius: var(--app-radius-sm);
+  font-weight: var(--app-font-weight-bold);
+}
+
+.status {
+  flex-shrink: 0;
+  font-size: var(--app-font-size-sm);
+  color: var(--app-text-secondary);
+}
+
+.status-friend {
+  color: var(--ion-color-tertiary);
+}
+
+.empty {
+  margin: 0;
+  font-size: var(--app-font-size-sm);
+  color: var(--ion-color-medium);
+}
+
+.state {
+  display: flex;
+  justify-content: center;
+  padding: var(--app-space-lg) 0;
+}

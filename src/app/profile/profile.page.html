@@ -13,13 +13,25 @@
     } @else {
 
     <section class="card greeting-card">
-      <i class="fa-regular fa-circle-user avatar-icon"></i>
-      <div>
-        <h1 class="greeting-title">
-          Tere, <span class="highlight">{{ username }}</span>!
-        </h1>
-        <p class="greeting-subtitle">Sinu KlubiKompassi aruanne</p>
+      <div class="greeting-top">
+        <i class="fa-regular fa-circle-user avatar-icon"></i>
+        <div>
+          <h1 class="greeting-title">
+            Tere, <span class="highlight">{{ username }}</span>!
+          </h1>
+          <p class="greeting-subtitle">Sinu KlubiKompassi aruanne</p>
+        </div>
       </div>
+
+      <a class="friends-link" routerLink="/friends">
+        <span class="friends-label">
+          <i class="fa-solid fa-user-group"></i> Sõbrad · {{ friendCount }}
+        </span>
+        @if (incomingCount > 0) {
+        <span class="friends-badge">{{ incomingCount }} uut</span>
+        }
+        <i class="fa-solid fa-chevron-right"></i>
+      </a>
     </section>
 
     @if (stats.topPlaces.length > 0) {
@@ -63,10 +75,11 @@
       <p class="state-subtext">Lisa esimene "Lisa" vahelehelt</p>
     </div>
     } @else { @for (item of checkIns; track item.id) {
-    <app-check-in-card 
+    <app-check-in-card
       [checkIn]="item"
       [deletable]="true"
-      (deleteRequested)="onDelete($event)"></app-check-in-card>
+      (deleteRequested)="onDelete($event)"
+    ></app-check-in-card>
     } @if (hasMore) {
     <ion-button
       fill="clear"
