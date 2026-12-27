@@ -1,4 +1,5 @@
 import { Component } from '@angular/core';
+import { NavigationEnd, Router, RouterLink } from '@angular/router';
 import {
   IonApp,
   IonRouterOutlet,
@@ -10,9 +11,10 @@ import {
   IonList,
   IonItem,
   IonLabel,
-  MenuController
+  MenuController,
 } from '@ionic/angular/standalone';
-import { Router, RouterLink } from '@angular/router';
+import { filter } from 'rxjs';
+import { AuthService } from '@app/core/services/auth';
 
 @Component({
   selector: 'app-root',
@@ -28,13 +30,38 @@ import { Router, RouterLink } from '@angular/router';
     IonList,
     IonItem,
     IonLabel,
-    RouterLink
+    RouterLink,
   ],
 })
 export class AppComponent {
-  constructor(private menuController: MenuController) {}
+  // the menu belongs to the signed-in part of the app
+  menuEnabled = false;
+
+  constructor(
+    private menuController: MenuController,
+    private authService: AuthService,
+    private router: Router,
+  ) {
+    this.router.events
+      .pipe(
+        filter(
+          (event): event is NavigationEnd => event instanceof NavigationEnd,
+        ),
+      )
+      .subscribe((event) => {
+        const url = event.urlAfterRedirects;
+        this.menuEnabled =
+          !url.startsWith('/login') && !url.startsWith('/register');
+      });
+  }
 
   closeMenu() {
     this.menuController.close();
+  }
+
+  async logout() {
+    await this.menuController.close();
+    await this.authService.logout();
+    this.router.navigateByUrl('/login', { replaceUrl: true });
   }
 }
