@@ -14,4 +14,12 @@ export class UserLocationService {
 
     return position;
   }
+
+  async getApproximatePosition() {
+    return Geolocation.getCurrentPosition({
+      enableHighAccuracy: false,
+      timeout: 5000,
+      maximumAge: 10 * 60 * 1000,
+    });
+  }
 }

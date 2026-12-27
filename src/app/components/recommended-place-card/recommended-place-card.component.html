@@ -8,12 +8,15 @@
         <p>{{ place.address }}</p>
       }
       <p class="place-source">
-        @switch (place.source) {
+                @switch (place.source) {
           @case ("bucket") {
             Sinu bucket listist
           }
           @case ("nearby") {
             Sinu lähedal
+          }
+          @case ("closest") {
+            Lähim koht
           }
           @default {
             Juhuslik koht
