@@ -17,6 +17,7 @@ import {
   FriendsService,
   PersonWithRelation,
 } from '@app/core/services/friends';
+import { AvatarComponent } from '@app/components/avatar/avatar.component';
 
 @Component({
   selector: 'app-friends',
@@ -33,7 +34,8 @@ import {
     IonSearchbar,
     IonButton,
     IonSpinner,
-  ],
+    AvatarComponent
+],
 })
 export class FriendsPage {
   overview: FriendsOverview = { friends: [], incoming: [], outgoing: [] };

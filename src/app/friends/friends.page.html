@@ -9,138 +9,131 @@
 
 <ion-content>
   <div class="page card-stack">
-
     <ion-searchbar
       placeholder="Otsi kasutajanime järgi"
       [debounce]="300"
-      (ionInput)="onSearch($event.detail.value)">
+      (ionInput)="onSearch($event.detail.value)"
+    >
     </ion-searchbar>
 
     @if (query.trim().length >= 2) {
-      <section class="card">
-        <h2 class="card-title">
-          <i class="fa-solid fa-magnifying-glass"></i> Tulemused
-        </h2>
+    <section class="card">
+      <h2 class="card-title">
+        <i class="fa-solid fa-magnifying-glass"></i> Tulemused
+      </h2>
 
-        @if (searching) {
-          <div class="state"><ion-spinner></ion-spinner></div>
-        } @else if (results.length === 0) {
-          <p class="empty">Kasutajat ei leitud</p>
-        } @else {
-          @for (person of results; track person.id) {
-            <div class="person-row">
-              <div class="avatar">{{ person.username.charAt(0).toUpperCase() }}</div>
-              <span class="person-name">{{ person.username }}</span>
-
-              @switch (person.relation) {
-                @case ('none') {
-                  <ion-button size="small" [disabled]="busy" (click)="send(person)">
-                    Lisa
-                  </ion-button>
-                }
-                @case ('sent') {
-                  <span class="status">Kutse saadetud</span>
-                }
-                @case ('received') {
-                  <ion-button
-                    size="small"
-                    [disabled]="busy"
-                    (click)="accept(person.friendshipId!)">
-                    Kinnita
-                  </ion-button>
-                }
-                @case ('friends') {
-                  <span class="status status-friend">
-                    <i class="fa-solid fa-check"></i> Sõber
-                  </span>
-                }
-              }
-            </div>
-          }
-        }
-      </section>
-    }
-
-    @if (loading) {
+      @if (searching) {
       <div class="state"><ion-spinner></ion-spinner></div>
-    } @else {
+      } @else if (results.length === 0) {
+      <p class="empty">Kasutajat ei leitud</p>
+      } @else { @for (person of results; track person.id) {
+      <div class="person-row">
+        <app-avatar [name]="person.username"></app-avatar>
+        <span class="person-name">{{ person.username }}</span>
 
-      @if (overview.incoming.length > 0) {
-        <section class="card">
-          <h2 class="card-title">
-            <i class="fa-solid fa-user-plus"></i> Sõbrakutsed
-          </h2>
-          @for (item of overview.incoming; track item.friendshipId) {
-            <div class="person-row">
-              <div class="avatar">{{ item.username.charAt(0).toUpperCase() }}</div>
-              <span class="person-name">{{ item.username }}</span>
-              <div class="row-actions">
-                <ion-button size="small" [disabled]="busy" (click)="accept(item.friendshipId)">
-                  Kinnita
-                </ion-button>
-                <ion-button
-                  size="small"
-                  fill="outline"
-                  color="medium"
-                  [disabled]="busy"
-                  (click)="remove(item.friendshipId)">
-                  Keeldu
-                </ion-button>
-              </div>
-            </div>
-          }
-        </section>
+        @switch (person.relation) { @case ('none') {
+        <ion-button size="small" [disabled]="busy" (click)="send(person)">
+          Lisa
+        </ion-button>
+        } @case ('sent') {
+        <span class="status">Kutse saadetud</span>
+        } @case ('received') {
+        <ion-button
+          size="small"
+          [disabled]="busy"
+          (click)="accept(person.friendshipId!)"
+        >
+          Kinnita
+        </ion-button>
+        } @case ('friends') {
+        <span class="status status-friend">
+          <i class="fa-solid fa-check"></i> Sõber
+        </span>
+        } }
+      </div>
+      } }
+    </section>
+    } @if (loading) {
+    <div class="state"><ion-spinner></ion-spinner></div>
+    } @else { @if (overview.incoming.length > 0) {
+    <section class="card">
+      <h2 class="card-title">
+        <i class="fa-solid fa-user-plus"></i> Sõbrakutsed
+      </h2>
+      @for (item of overview.incoming; track item.friendshipId) {
+      <div class="person-row">
+        <app-avatar [name]="item.username"></app-avatar>
+        <span class="person-name">{{ item.username }}</span>
+        <div class="row-actions">
+          <ion-button
+            size="small"
+            [disabled]="busy"
+            (click)="accept(item.friendshipId)"
+          >
+            Kinnita
+          </ion-button>
+          <ion-button
+            size="small"
+            fill="outline"
+            color="medium"
+            [disabled]="busy"
+            (click)="remove(item.friendshipId)"
+          >
+            Keeldu
+          </ion-button>
+        </div>
+      </div>
       }
-
-      @if (overview.outgoing.length > 0) {
-        <section class="card">
-          <h2 class="card-title">
-            <i class="fa-regular fa-paper-plane"></i> Saadetud kutsed
-          </h2>
-          @for (item of overview.outgoing; track item.friendshipId) {
-            <div class="person-row">
-              <div class="avatar">{{ item.username.charAt(0).toUpperCase() }}</div>
-              <span class="person-name">{{ item.username }}</span>
-              <ion-button
-                size="small"
-                fill="outline"
-                color="medium"
-                [disabled]="busy"
-                (click)="remove(item.friendshipId)">
-                Tühista
-              </ion-button>
-            </div>
-          }
-        </section>
+    </section>
+    } @if (overview.outgoing.length > 0) {
+    <section class="card">
+      <h2 class="card-title">
+        <i class="fa-regular fa-paper-plane"></i> Saadetud kutsed
+      </h2>
+      @for (item of overview.outgoing; track item.friendshipId) {
+      <div class="person-row">
+        <app-avatar [name]="item.username"></app-avatar>
+        <span class="person-name">{{ item.username }}</span>
+        <ion-button
+          size="small"
+          fill="outline"
+          color="medium"
+          [disabled]="busy"
+          (click)="remove(item.friendshipId)"
+        >
+          Tühista
+        </ion-button>
+      </div>
       }
-
-      <section class="card">
-        <h2 class="card-title">
-          <i class="fa-solid fa-user-group"></i> Sõbrad ({{ overview.friends.length }})
-        </h2>
-
-        @if (overview.friends.length === 0) {
-          <p class="empty">
-            Sul pole veel sõpru. Otsi kasutajanime järgi ja saada päring.
-          </p>
-        } @else {
-          @for (friend of overview.friends; track friend.friendshipId) {
-            <div class="person-row">
-              <div class="avatar">{{ friend.username.charAt(0).toUpperCase() }}</div>
-              <span class="person-name">{{ friend.username }}</span>
-              <ion-button
-                size="small"
-                fill="outline"
-                color="medium"
-                [disabled]="busy"
-                (click)="removeFriend(friend)">
-                Eemalda
-              </ion-button>
-            </div>
-          }
-        }
-      </section>
+    </section>
     }
 
+    <section class="card">
+      <h2 class="card-title">
+        <i class="fa-solid fa-user-group"></i> Sõbrad ({{
+        overview.friends.length }})
+      </h2>
+
+      @if (overview.friends.length === 0) {
+      <p class="empty">
+        Sul pole veel sõpru. Otsi kasutajanime järgi ja saada päring.
+      </p>
+      } @else { @for (friend of overview.friends; track friend.friendshipId) {
+      <div class="person-row">
+        <app-avatar [name]="friend.username"></app-avatar>
+        <span class="person-name">{{ friend.username }}</span>
+        <ion-button
+          size="small"
+          fill="outline"
+          color="medium"
+          [disabled]="busy"
+          (click)="removeFriend(friend)"
+        >
+          Eemalda
+        </ion-button>
+      </div>
+      } }
+    </section>
+    }
   </div>
 </ion-content>

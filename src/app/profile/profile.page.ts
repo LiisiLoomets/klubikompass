@@ -13,6 +13,7 @@ import { CheckInService, MyStats } from '@app/core/services/check-in';
 import { FriendsService } from '@app/core/services/friends';
 import { ProfileService } from '@app/core/services/profile';
 import { CheckInPost } from '@app/models/check-in.model';
+import { AvatarComponent } from '@app/components/avatar/avatar.component';
 
 const PAGE_SIZE = 20;
 
@@ -28,7 +29,8 @@ const PAGE_SIZE = 20;
     RouterLink,
     HeaderComponent,
     CheckInCardComponent,
-  ],
+    AvatarComponent
+],
 })
 export class ProfilePage {
   username = '';
