@@ -5,7 +5,9 @@ export interface CheckInPost {
   note: string | null;
   visitedAt: string;
   createdAt: string;
-  imageUrl: string | null; 
+  imageUrl: string | null;
   moods: string[];
   drinks: string[];
+  authorId?: string;
+  authorName?: string;
 }

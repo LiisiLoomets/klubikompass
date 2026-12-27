@@ -1,3 +1,13 @@
+.checkin-author {
+  display: flex;
+  align-items: center;
+  gap: var(--app-space-sm);
+  margin-bottom: var(--app-space-md);
+  font-size: var(--app-font-size-sm);
+  font-weight: var(--app-font-weight-medium);
+  color: var(--ion-text-color);
+}
+
 .checkin-head {
   display: flex;
   align-items: flex-start;

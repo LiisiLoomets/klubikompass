@@ -5,6 +5,7 @@ import { IonContent } from '@ionic/angular/standalone';
 import { HeaderComponent } from '@app/components/header/header.component';
 import { RecommendedPlaceCardComponent } from '@app/components/recommended-place-card/recommended-place-card.component';
 import { DailyQuoteCardComponent } from '@app/components/daily-quote-card/daily-quote-card.component';
+import { FeedComponent } from '@app/components/feed/feed.component';
 
 @Component({
   selector: 'app-home',
@@ -18,6 +19,7 @@ import { DailyQuoteCardComponent } from '@app/components/daily-quote-card/daily-
     HeaderComponent,
     RecommendedPlaceCardComponent,
     DailyQuoteCardComponent,
+    FeedComponent,
   ],
 })
 export class HomePage implements OnInit {
@@ -25,8 +27,11 @@ export class HomePage implements OnInit {
 
   @ViewChild(RecommendedPlaceCardComponent)
   recommended?: RecommendedPlaceCardComponent;
+  
+  @ViewChild(FeedComponent) feed?: FeedComponent;
 
   ionViewWillEnter() {
     this.recommended?.refresh();
+    this.feed?.refresh();
   }
 }

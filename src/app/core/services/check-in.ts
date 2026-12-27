@@ -5,6 +5,9 @@ import { CheckInPost } from '@app/models/check-in.model';
 const PHOTO_BUCKET = 'check-in-photos';
 const PHOTO_URL_SECONDS = 60 * 60;
 
+const POST_COLUMNS =
+  'id, user_id, place_name, address, note, visited_at, created_at, image_url, check_in_moods(mood), check_in_drinks(drink)';
+
 export interface NewCheckIn {
   placeName: string;
   address?: string;
@@ -56,31 +59,26 @@ export class CheckInService {
         .single();
 
       if (error || !checkIn) {
-        throw error ?? new Error('Check in was not created');
+        throw error ?? new Error('Check-in was not created');
       }
 
       checkInId = checkIn.id;
 
-      const moodRows = input.moods.map((mood) => ({
-        check_in_id: checkIn.id,
-        mood,
-      }));
-
-      const drinkRows = input.drinks.map((drink) => ({
-        check_in_id: checkIn.id,
-        drink,
-      }));
-
-      if (moodRows.length) {
+      if (input.moods.length) {
         const { error: moodError } = await client
           .from('check_in_moods')
-          .insert(moodRows);
+          .insert(
+            input.moods.map((mood) => ({ check_in_id: checkIn.id, mood })),
+          );
         if (moodError) throw moodError;
       }
-      if (drinkRows.length) {
+
+      if (input.drinks.length) {
         const { error: drinkError } = await client
           .from('check_in_drinks')
-          .insert(drinkRows);
+          .insert(
+            input.drinks.map((drink) => ({ check_in_id: checkIn.id, drink })),
+          );
         if (drinkError) throw drinkError;
       }
 
@@ -109,7 +107,7 @@ export class CheckInService {
     if (error) throw error;
 
     const rows = data ?? [];
-    const month = new Date().toLocaleDateString('sv-SE').slice(0, 7);
+    const month = new Date().toLocaleDateString('sv-SE').slice(0, 7); 
 
     const places = new Map<string, { name: string; count: number }>();
     let thisMonth = 0;
@@ -141,14 +139,11 @@ export class CheckInService {
   }
 
   async getMyCheckIns(offset = 0, limit = 20): Promise<CheckInPost[]> {
-    const client = this.supabaseService.client;
     const userId = await this.getUserId();
 
-    const { data, error } = await client
+    const { data, error } = await this.supabaseService.client
       .from('check_ins')
-      .select(
-        'id, place_name, address, note, visited_at, created_at, image_url, check_in_moods(mood), check_in_drinks(drink)',
-      )
+      .select(POST_COLUMNS)
       .eq('user_id', userId)
       .order('visited_at', { ascending: false })
       .order('created_at', { ascending: false })
@@ -156,37 +151,23 @@ export class CheckInService {
 
     if (error) throw error;
 
-    const rows = (data ?? []) as any[];
+    return this.toPosts((data ?? []) as any[]);
+  }
 
-    const paths = rows
-      .map((row) => row.image_url as string | null)
-      .filter((path): path is string => !!path);
+  async getFeed(offset = 0, limit = 10): Promise<CheckInPost[]> {
+    const { data, error } = await this.supabaseService.client
+      .from('check_ins')
+      .select(`${POST_COLUMNS}, users(username)`)
+      .neq(
+        'user_id',
+        (await this.supabaseService.client.auth.getUser()).data.user?.id ?? '',
+      )
+      .order('created_at', { ascending: false })
+      .range(offset, offset + limit - 1);
 
-    const urlByPath = new Map<string, string>();
+    if (error) throw error;
 
-    if (paths.length) {
-      const { data: signed } = await client.storage
-        .from(PHOTO_BUCKET)
-        .createSignedUrls(paths, PHOTO_URL_SECONDS);
-
-      signed?.forEach((item) => {
-        if (item.path && item.signedUrl) {
-          urlByPath.set(item.path, item.signedUrl);
-        }
-      });
-    }
-
-    return rows.map((row) => ({
-      id: row.id,
-      placeName: row.place_name,
-      address: row.address,
-      note: row.note,
-      visitedAt: row.visited_at,
-      createdAt: row.created_at,
-      imageUrl: row.image_url ? (urlByPath.get(row.image_url) ?? null) : null,
-      moods: (row.check_in_moods ?? []).map((m: any) => m.mood),
-      drinks: (row.check_in_drinks ?? []).map((d: any) => d.drink),
-    }));
+    return this.toPosts((data ?? []) as any[]);
   }
 
   async deleteCheckIn(id: string): Promise<void> {
@@ -228,6 +209,40 @@ export class CheckInService {
     return new Set(
       (data ?? []).map((row) => `${row.latitude},${row.longitude}`),
     );
+  }
+
+  private async toPosts(rows: any[]): Promise<CheckInPost[]> {
+    const paths = rows
+      .map((row) => row.image_url as string | null)
+      .filter((path): path is string => !!path);
+
+    const urlByPath = new Map<string, string>();
+
+    if (paths.length) {
+      const { data: signed } = await this.supabaseService.client.storage
+        .from(PHOTO_BUCKET)
+        .createSignedUrls(paths, PHOTO_URL_SECONDS);
+
+      signed?.forEach((item) => {
+        if (item.path && item.signedUrl) {
+          urlByPath.set(item.path, item.signedUrl);
+        }
+      });
+    }
+
+    return rows.map((row) => ({
+      id: row.id,
+      placeName: row.place_name,
+      address: row.address,
+      note: row.note,
+      visitedAt: row.visited_at,
+      createdAt: row.created_at,
+      imageUrl: row.image_url ? (urlByPath.get(row.image_url) ?? null) : null,
+      moods: (row.check_in_moods ?? []).map((m: any) => m.mood),
+      drinks: (row.check_in_drinks ?? []).map((d: any) => d.drink),
+      authorId: row.user_id,
+      authorName: row.users?.username,
+    }));
   }
 
   private async getUserId(): Promise<string> {
