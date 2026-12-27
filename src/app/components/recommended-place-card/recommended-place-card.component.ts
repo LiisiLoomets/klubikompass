@@ -1,10 +1,13 @@
 import { Component, OnInit } from '@angular/core';
 import { Router } from '@angular/router';
 import { IonButton } from '@ionic/angular/standalone';
+import { Preferences } from '@capacitor/preferences';
 import {
   RecommendationService,
   RecommendedPlace,
 } from '@app/core/services/recommendation';
+
+const CACHE_KEY = 'recommendedPlace';
 
 @Component({
   selector: 'app-recommended-place-card',
@@ -31,8 +34,28 @@ export class RecommendedPlaceCardComponent implements OnInit {
     if (this.refreshing) return;
     this.refreshing = true;
 
+    const today = new Date().toLocaleDateString('sv-SE');
+
     try {
-      this.place = await this.recommendationService.getPlaceOfTheDay();
+      if (!this.place) {
+        const { value } = await Preferences.get({ key: CACHE_KEY });
+        if (value) {
+          const cached = JSON.parse(value);
+          if (cached.day === today) this.place = cached.place;
+        }
+      }
+
+      const fresh = await this.recommendationService.getPlaceOfTheDay();
+      this.place = fresh;
+
+      if (fresh) {
+        await Preferences.set({
+          key: CACHE_KEY,
+          value: JSON.stringify({ day: today, place: fresh }),
+        });
+      } else {
+        await Preferences.remove({ key: CACHE_KEY });
+      }
     } catch (err) {
       console.error('Failed to load recommended place:', err);
     } finally {
