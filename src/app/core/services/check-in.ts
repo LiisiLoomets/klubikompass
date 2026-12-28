@@ -95,8 +95,10 @@ export class CheckInService {
   }
 
   async getMyStats(): Promise<MyStats> {
-    const userId = await this.getUserId();
+    return this.getStatsOf(await this.getUserId());
+  }
 
+  async getStatsOf(userId: string): Promise<MyStats> {
     const { data, error } = await this.supabaseService.client
       .from('check_ins')
       .select('place_name, latitude, longitude, visited_at')
@@ -107,7 +109,7 @@ export class CheckInService {
     if (error) throw error;
 
     const rows = data ?? [];
-    const month = new Date().toLocaleDateString('sv-SE').slice(0, 7); 
+    const month = new Date().toLocaleDateString('sv-SE').slice(0, 7); // yyyy-mm
 
     const places = new Map<string, { name: string; count: number }>();
     let thisMonth = 0;
@@ -139,8 +141,14 @@ export class CheckInService {
   }
 
   async getMyCheckIns(offset = 0, limit = 20): Promise<CheckInPost[]> {
-    const userId = await this.getUserId();
+    return this.getCheckInsOf(await this.getUserId(), offset, limit);
+  }
 
+  async getCheckInsOf(
+    userId: string,
+    offset = 0,
+    limit = 20,
+  ): Promise<CheckInPost[]> {
     const { data, error } = await this.supabaseService.client
       .from('check_ins')
       .select(POST_COLUMNS)

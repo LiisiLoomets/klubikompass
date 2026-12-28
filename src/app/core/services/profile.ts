@@ -8,15 +8,17 @@ export class ProfileService {
   constructor(private supabaseService: SupabaseService) {}
 
   async getMyUsername(): Promise<string> {
-    const client = this.supabaseService.client;
-
-    const { data: userData } = await client.auth.getUser();
+    const { data: userData } = await this.supabaseService.client.auth.getUser();
     if (!userData.user) return '';
 
-    const { data } = await client
+    return this.getUsernameOf(userData.user.id);
+  }
+
+  async getUsernameOf(userId: string): Promise<string> {
+    const { data } = await this.supabaseService.client
       .from('users')
       .select('username')
-      .eq('id', userData.user.id)
+      .eq('id', userId)
       .maybeSingle();
 
     return data?.username ?? '';

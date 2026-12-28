@@ -18,6 +18,7 @@ import {
   PersonWithRelation,
 } from '@app/core/services/friends';
 import { AvatarComponent } from '@app/components/avatar/avatar.component';
+import { RouterLink } from '@angular/router';
 
 @Component({
   selector: 'app-friends',
@@ -34,7 +35,8 @@ import { AvatarComponent } from '@app/components/avatar/avatar.component';
     IonSearchbar,
     IonButton,
     IonSpinner,
-    AvatarComponent
+    AvatarComponent,
+    RouterLink
 ],
 })
 export class FriendsPage {

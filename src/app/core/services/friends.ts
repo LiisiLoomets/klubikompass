@@ -164,6 +164,22 @@ export class FriendsService {
     return count ?? 0;
   }
 
+  async isFriend(userId: string): Promise<boolean> {
+    const { data, error } = await this.client.rpc('is_friend', {
+      other: userId,
+    });
+    if (error) throw error;
+    return data === true;
+  }
+
+  async getFriendCountOf(userId: string): Promise<number> {
+    const { data, error } = await this.client.rpc('friend_count_of', {
+      target: userId,
+    });
+    if (error) throw error;
+    return data ?? 0;
+  }
+
   async getIncomingCount(): Promise<number> {
     const myId = await this.getUserId();
 

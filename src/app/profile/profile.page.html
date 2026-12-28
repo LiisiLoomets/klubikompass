@@ -34,38 +34,7 @@
       </a>
     </section>
 
-    @if (stats.topPlaces.length > 0) {
-    <section class="card">
-      <h2 class="top-title">Top 3 enim külastatud</h2>
-      <ol class="top-list">
-        @for (place of stats.topPlaces; track $index; let i = $index) {
-        <li class="top-row">
-          <span class="rank">{{ i + 1 }}</span>
-          <span class="top-name">{{ place.name }}</span>
-          <span class="top-count">{{ place.count }}x</span>
-        </li>
-        }
-      </ol>
-    </section>
-    }
-
-    <section class="card stats-card">
-      <div class="stat">
-        <i class="fa-regular fa-compass"></i>
-        <span class="stat-label">Külastusi kokku</span>
-        <strong>{{ stats.total }}</strong>
-      </div>
-      <div class="stat">
-        <i class="fa-solid fa-location-dot"></i>
-        <span class="stat-label">Erinevaid kohti</span>
-        <strong>{{ stats.distinctPlaces }}</strong>
-      </div>
-      <div class="stat">
-        <i class="fa-regular fa-calendar-days"></i>
-        <span class="stat-label">Sel kuul</span>
-        <strong>{{ stats.thisMonth }}</strong>
-      </div>
-    </section>
+    <app-stats-cards [stats]="stats"></app-stats-cards>
 
     <h2 class="section-title">Kõik külastused</h2>
 

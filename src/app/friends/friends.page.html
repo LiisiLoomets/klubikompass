@@ -120,8 +120,10 @@
       </p>
       } @else { @for (friend of overview.friends; track friend.friendshipId) {
       <div class="person-row">
-        <app-avatar [name]="friend.username"></app-avatar>
-        <span class="person-name">{{ friend.username }}</span>
+        <a class="person-link" [routerLink]="['/user', friend.id]">
+          <app-avatar [name]="friend.username"></app-avatar>
+          <span class="person-name">{{ friend.username }}</span>
+        </a>
         <ion-button
           size="small"
           fill="outline"
