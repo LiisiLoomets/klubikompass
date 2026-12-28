@@ -1,17 +1,22 @@
 import { Component } from '@angular/core';
-import { Router } from '@angular/router';
+import { RouterLink } from '@angular/router';
 import {
   IonContent,
   IonButton,
   IonSpinner,
+  ActionSheetController,
   AlertController,
   ToastController,
 } from '@ionic/angular/standalone';
 import { HeaderComponent } from '@app/components/header/header.component';
+import { AvatarComponent } from '@app/components/avatar/avatar.component';
+import { StatsCardsComponent } from '@app/components/stats-cards/stats-cards.component';
 import { CheckInCardComponent } from '@app/components/check-in-card/check-in-card.component';
-import { AuthService } from '@app/core/services/auth';
 import { CheckInService, MyStats } from '@app/core/services/check-in';
+import { FriendsService } from '@app/core/services/friends';
+import { PhotoPickerService } from '@app/core/services/photo-picker';
 import { ProfileService } from '@app/core/services/profile';
+import { toSquareAvatar } from '@app/core/utils/image';
 import { CheckInPost } from '@app/models/check-in.model';
 
 const PAGE_SIZE = 20;
@@ -25,14 +30,21 @@ const PAGE_SIZE = 20;
     IonContent,
     IonButton,
     IonSpinner,
+    RouterLink,
     HeaderComponent,
+    AvatarComponent,
+    StatsCardsComponent,
     CheckInCardComponent,
   ],
 })
 export class ProfilePage {
   username = '';
+  avatarUrl: string | null = null;
+  avatarBusy = false;
   stats: MyStats = { total: 0, distinctPlaces: 0, thisMonth: 0, topPlaces: [] };
   checkIns: CheckInPost[] = [];
+  friendCount = 0;
+  incomingCount = 0;
 
   loading = true;
   loadingMore = false;
@@ -42,11 +54,12 @@ export class ProfilePage {
   private loadedOnce = false;
 
   constructor(
-    private authService: AuthService,
-    private router: Router,
+    private actionSheetController: ActionSheetController,
     private alertController: AlertController,
     private toastController: ToastController,
     private checkInService: CheckInService,
+    private friendsService: FriendsService,
+    private photoPicker: PhotoPickerService,
     private profileService: ProfileService,
   ) {}
 
@@ -59,15 +72,21 @@ export class ProfilePage {
     this.errorMessage = '';
 
     try {
-      const [username, stats, checkIns] = await Promise.all([
-        this.profileService.getMyUsername(),
-        this.checkInService.getMyStats(),
-        this.checkInService.getMyCheckIns(0, PAGE_SIZE),
-      ]);
+      const [profile, stats, checkIns, friendCount, incomingCount] =
+        await Promise.all([
+          this.profileService.getMyProfile(),
+          this.checkInService.getMyStats(),
+          this.checkInService.getMyCheckIns(0, PAGE_SIZE),
+          this.friendsService.getFriendCount().catch(() => 0),
+          this.friendsService.getIncomingCount().catch(() => 0),
+        ]);
 
-      this.username = username;
+      this.username = profile.username;
+      this.avatarUrl = profile.avatarUrl;
       this.stats = stats;
       this.checkIns = checkIns;
+      this.friendCount = friendCount;
+      this.incomingCount = incomingCount;
       this.hasMore = checkIns.length === PAGE_SIZE;
       this.loadedOnce = true;
     } catch (err) {
@@ -75,6 +94,52 @@ export class ProfilePage {
       this.errorMessage = 'Profiili laadimine ebaõnnestus';
     } finally {
       this.loading = false;
+    }
+  }
+
+  async changePhoto() {
+    if (this.avatarBusy) return;
+
+    const sheet = await this.actionSheetController.create({
+      header: 'Profiilipilt',
+      buttons: [
+        { text: 'Tee pilt', data: { action: 'camera' } },
+        { text: 'Vali galeriist', data: { action: 'gallery' } },
+        ...(this.avatarUrl
+          ? [
+              {
+                text: 'Eemalda pilt',
+                role: 'destructive',
+                data: { action: 'remove' },
+              },
+            ]
+          : []),
+        { text: 'Tühista', role: 'cancel' },
+      ],
+    });
+    await sheet.present();
+
+    const { data } = await sheet.onDidDismiss();
+    if (!data?.action) return;
+
+    this.avatarBusy = true;
+
+    try {
+      if (data.action === 'remove') {
+        await this.profileService.removeMyAvatar();
+        this.avatarUrl = null;
+      } else {
+        const photo = await this.photoPicker.pick(data.action);
+        if (!photo) return;
+
+        const square = await toSquareAvatar(photo);
+        this.avatarUrl = await this.profileService.setMyAvatar(square);
+      }
+    } catch (err) {
+      console.error('Avatar change failed:', err);
+      await this.showToast('Pildi muutmine ebaõnnestus');
+    } finally {
+      this.avatarBusy = false;
     }
   }
 
@@ -131,10 +196,5 @@ export class ProfilePage {
       position: 'bottom',
     });
     await toast.present();
-  }
-
-  async onLogout() {
-    await this.authService.logout();
-    this.router.navigateByUrl('/login', { replaceUrl: true });
   }
 }

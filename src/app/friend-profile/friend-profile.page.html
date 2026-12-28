@@ -1,0 +1,63 @@
+<ion-header>
+  <ion-toolbar>
+    <ion-buttons slot="start">
+      <ion-back-button defaultHref="/tabs/home"></ion-back-button>
+    </ion-buttons>
+    <ion-title>Profiil</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content>
+  <div class="page card-stack">
+
+    @if (loading) {
+      <div class="state">
+        <ion-spinner></ion-spinner>
+      </div>
+    } @else if (notFriend) {
+      <div class="card state">
+        <p>Selle profiili näevad ainult sõbrad</p>
+      </div>
+    } @else if (errorMessage) {
+      <div class="state">
+        <p>{{ errorMessage }}</p>
+      </div>
+    } @else {
+
+      <section class="card greeting-card">
+        <app-avatar [name]="username" [imageUrl]="avatarUrl" [size]="56"></app-avatar>
+        <div>
+          <h1 class="greeting-title">{{ username }}</h1>
+          <p class="greeting-subtitle">
+            @if (friendCount === 1) { 1 sõber } @else { {{ friendCount }} sõpra }
+          </p>
+        </div>
+      </section>
+
+      <app-stats-cards [stats]="stats"></app-stats-cards>
+
+      <h2 class="section-title">Külastused</h2>
+
+      @if (posts.length === 0) {
+        <div class="state">
+          <p>Siin pole veel ühtegi check-in'i</p>
+        </div>
+      } @else {
+        @for (item of posts; track item.id) {
+          <app-check-in-card [checkIn]="item"></app-check-in-card>
+        }
+
+        @if (hasMore) {
+          <ion-button
+            fill="clear"
+            expand="block"
+            [disabled]="loadingMore"
+            (click)="loadMore()">
+            @if (loadingMore) { Laen... } @else { Näita rohkem }
+          </ion-button>
+        }
+      }
+    }
+
+  </div>
+</ion-content>

@@ -1,0 +1,38 @@
+<div class="feed">
+  <h2 class="section-title">Sõprade tegevus</h2>
+
+  @if (loading) {
+    <div class="state">
+      <ion-spinner></ion-spinner>
+    </div>
+  } @else if (errorMessage) {
+    <div class="state">
+      <p>{{ errorMessage }}</p>
+      <ion-button size="small" fill="clear" (click)="refresh()">Proovi uuesti</ion-button>
+    </div>
+  } @else if (posts.length === 0) {
+    <div class="card state">
+      @if (friendCount === 0) {
+        <p>Sul pole veel sõpru</p>
+        <p class="state-subtext">Leia sõbrad ja näe, kus nemad käinud on</p>
+        <ion-button size="small" routerLink="/friends">Leia sõpru</ion-button>
+      } @else {
+        <p>Siin ilmuvad sinu ja sõprade check-in'id</p>
+      }
+    </div>
+  } @else {
+    @for (post of posts; track post.id) {
+      <app-check-in-card [checkIn]="post"></app-check-in-card>
+    }
+
+    @if (hasMore) {
+      <ion-button
+        fill="clear"
+        expand="block"
+        [disabled]="loadingMore"
+        (click)="loadMore()">
+        @if (loadingMore) { Laen... } @else { Näita rohkem }
+      </ion-button>
+    }
+  }
+</div>

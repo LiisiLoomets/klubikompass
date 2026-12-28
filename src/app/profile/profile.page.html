@@ -13,47 +13,42 @@
     } @else {
 
     <section class="card greeting-card">
-      <i class="fa-regular fa-circle-user avatar-icon"></i>
-      <div>
-        <h1 class="greeting-title">
-          Tere, <span class="highlight">{{ username }}</span>!
-        </h1>
-        <p class="greeting-subtitle">Sinu KlubiKompassi aruanne</p>
+      <div class="greeting-top">
+        <button
+          type="button"
+          class="avatar-button"
+          aria-label="Muuda profiilipilti"
+          [class.busy]="avatarBusy"
+          [disabled]="avatarBusy"
+          (click)="changePhoto()"
+        >
+          <app-avatar
+            [name]="username"
+            [imageUrl]="avatarUrl"
+            [size]="56"
+          ></app-avatar>
+          <span class="avatar-badge"><i class="fa-solid fa-camera"></i></span>
+        </button>
+        <div>
+          <h1 class="greeting-title">
+            Tere, <span class="highlight">{{ username }}</span>!
+          </h1>
+          <p class="greeting-subtitle">Sinu KlubiKompassi aruanne</p>
+        </div>
       </div>
-    </section>
 
-    @if (stats.topPlaces.length > 0) {
-    <section class="card">
-      <h2 class="top-title">Top 3 enim külastatud</h2>
-      <ol class="top-list">
-        @for (place of stats.topPlaces; track $index; let i = $index) {
-        <li class="top-row">
-          <span class="rank">{{ i + 1 }}</span>
-          <span class="top-name">{{ place.name }}</span>
-          <span class="top-count">{{ place.count }}x</span>
-        </li>
+      <a class="friends-link" routerLink="/friends">
+        <span class="friends-label">
+          <i class="fa-solid fa-user-group"></i> Sõbrad · {{ friendCount }}
+        </span>
+        @if (incomingCount > 0) {
+        <span class="friends-badge">{{ incomingCount }} uut</span>
         }
-      </ol>
+        <i class="fa-solid fa-chevron-right"></i>
+      </a>
     </section>
-    }
 
-    <section class="card stats-card">
-      <div class="stat">
-        <i class="fa-regular fa-compass"></i>
-        <span class="stat-label">Külastusi kokku</span>
-        <strong>{{ stats.total }}</strong>
-      </div>
-      <div class="stat">
-        <i class="fa-solid fa-location-dot"></i>
-        <span class="stat-label">Erinevaid kohti</span>
-        <strong>{{ stats.distinctPlaces }}</strong>
-      </div>
-      <div class="stat">
-        <i class="fa-regular fa-calendar-days"></i>
-        <span class="stat-label">Sel kuul</span>
-        <strong>{{ stats.thisMonth }}</strong>
-      </div>
-    </section>
+    <app-stats-cards [stats]="stats"></app-stats-cards>
 
     <h2 class="section-title">Kõik külastused</h2>
 
@@ -63,10 +58,11 @@
       <p class="state-subtext">Lisa esimene "Lisa" vahelehelt</p>
     </div>
     } @else { @for (item of checkIns; track item.id) {
-    <app-check-in-card 
+    <app-check-in-card
       [checkIn]="item"
       [deletable]="true"
-      (deleteRequested)="onDelete($event)"></app-check-in-card>
+      (deleteRequested)="onDelete($event)"
+    ></app-check-in-card>
     } @if (hasMore) {
     <ion-button
       fill="clear"

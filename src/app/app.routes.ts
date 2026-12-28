@@ -22,7 +22,28 @@ export const routes: Routes = [
   {
     path: 'disclaimer',
     canActivate: [authGuard],
-    loadComponent: () => import('./disclaimer/disclaimer.page').then( m => m.DisclaimerPage)
+    loadComponent: () =>
+      import('./disclaimer/disclaimer.page').then((m) => m.DisclaimerPage),
   },
-
+  {
+    path: 'friends',
+    canActivate: [authGuard],
+    loadComponent: () =>
+      import('./friends/friends.page').then((m) => m.FriendsPage),
+  },
+  {
+    path: 'friend-profile',
+    loadComponent: () =>
+      import('./friend-profile/friend-profile.page').then(
+        (m) => m.FriendProfilePage,
+      ),
+  },
+  {
+    path: 'user/:id',
+    canActivate: [authGuard],
+    loadComponent: () =>
+      import('./friend-profile/friend-profile.page').then(
+        (m) => m.FriendProfilePage,
+      ),
+  },
 ];
