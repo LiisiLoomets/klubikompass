@@ -46,6 +46,7 @@ export class FriendProfilePage {
   friendCount = 0;
   stats: MyStats = { total: 0, distinctPlaces: 0, thisMonth: 0, topPlaces: [] };
   posts: CheckInPost[] = [];
+  avatarUrl: string | null = null;
 
   loading = true;
   loadingMore = false;
@@ -92,14 +93,16 @@ export class FriendProfilePage {
       }
       this.notFriend = false;
 
-      const [username, stats, friendCount, posts] = await Promise.all([
-        this.profileService.getUsernameOf(id),
+      const [profile, stats, friendCount, posts] = await Promise.all([
+        this.profileService.getProfileOf(id),
         this.checkInService.getStatsOf(id),
         this.friendsService.getFriendCountOf(id),
         this.checkInService.getCheckInsOf(id, 0, PAGE_SIZE),
       ]);
 
-      this.username = username;
+      this.username = profile.username;
+      this.username = profile.username;
+      this.avatarUrl = profile.avatarUrl;
       this.stats = stats;
       this.friendCount = friendCount;
       this.posts = posts;

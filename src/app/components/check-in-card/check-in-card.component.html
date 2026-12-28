@@ -1,7 +1,7 @@
 <article class="card checkin-card">
     @if (checkIn.authorName && checkIn.authorId) {
     <a class="checkin-author" [routerLink]="['/user', checkIn.authorId]">
-      <app-avatar [name]="checkIn.authorName" [size]="28"></app-avatar>
+      <app-avatar [name]="checkIn.authorName" [imageUrl]="checkIn.authorAvatarUrl ?? null" [size]="28"></app-avatar>
       <span>{{ checkIn.authorName }}</span>
     </a>
   }

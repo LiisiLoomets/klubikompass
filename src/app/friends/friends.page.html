@@ -28,7 +28,7 @@
       <p class="empty">Kasutajat ei leitud</p>
       } @else { @for (person of results; track person.id) {
       <div class="person-row">
-        <app-avatar [name]="person.username"></app-avatar>
+        <app-avatar [name]="person.username" [imageUrl]="person.avatarUrl"></app-avatar>
         <span class="person-name">{{ person.username }}</span>
 
         @switch (person.relation) { @case ('none') {
@@ -62,7 +62,7 @@
       </h2>
       @for (item of overview.incoming; track item.friendshipId) {
       <div class="person-row">
-        <app-avatar [name]="item.username"></app-avatar>
+        <app-avatar [name]="item.username" [imageUrl]="item.avatarUrl"></app-avatar>
         <span class="person-name">{{ item.username }}</span>
         <div class="row-actions">
           <ion-button
@@ -92,7 +92,7 @@
       </h2>
       @for (item of overview.outgoing; track item.friendshipId) {
       <div class="person-row">
-        <app-avatar [name]="item.username"></app-avatar>
+        <app-avatar [name]="item.username" [imageUrl]="item.avatarUrl"></app-avatar>
         <span class="person-name">{{ item.username }}</span>
         <ion-button
           size="small"
@@ -121,7 +121,7 @@
       } @else { @for (friend of overview.friends; track friend.friendshipId) {
       <div class="person-row">
         <a class="person-link" [routerLink]="['/user', friend.id]">
-          <app-avatar [name]="friend.username"></app-avatar>
+          <app-avatar [name]="friend.username" [imageUrl]="friend.avatarUrl"></app-avatar>
           <span class="person-name">{{ friend.username }}</span>
         </a>
         <ion-button

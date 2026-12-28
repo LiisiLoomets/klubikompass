@@ -165,7 +165,7 @@ export class CheckInService {
   async getFeed(offset = 0, limit = 10): Promise<CheckInPost[]> {
     const { data, error } = await this.supabaseService.client
       .from('check_ins')
-      .select(`${POST_COLUMNS}, users(username)`)
+      .select(`${POST_COLUMNS}, users(username, avatar_url)`)
       .neq(
         'user_id',
         (await this.supabaseService.client.auth.getUser()).data.user?.id ?? '',
@@ -250,6 +250,7 @@ export class CheckInService {
       drinks: (row.check_in_drinks ?? []).map((d: any) => d.drink),
       authorId: row.user_id,
       authorName: row.users?.username,
+      authorAvatarUrl: row.users?.avatar_url ?? null,
     }));
   }
 

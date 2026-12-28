@@ -10,4 +10,5 @@ export interface CheckInPost {
   drinks: string[];
   authorId?: string;
   authorName?: string;
+  authorAvatarUrl?: string | null;
 }

@@ -14,7 +14,21 @@
 
     <section class="card greeting-card">
       <div class="greeting-top">
-        <app-avatar [name]="username"></app-avatar>
+        <button
+          type="button"
+          class="avatar-button"
+          aria-label="Muuda profiilipilti"
+          [class.busy]="avatarBusy"
+          [disabled]="avatarBusy"
+          (click)="changePhoto()"
+        >
+          <app-avatar
+            [name]="username"
+            [imageUrl]="avatarUrl"
+            [size]="56"
+          ></app-avatar>
+          <span class="avatar-badge"><i class="fa-solid fa-camera"></i></span>
+        </button>
         <div>
           <h1 class="greeting-title">
             Tere, <span class="highlight">{{ username }}</span>!
