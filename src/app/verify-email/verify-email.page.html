@@ -1,0 +1,19 @@
+<ion-content>
+  <div class="page">
+    <div class="login-header">
+      <h1 class="title">Kinnita e-post</h1>
+      <p>Sisesta kood, mis saadeti aadressile {{ email }}</p>
+    </div>
+
+    <ion-item class="form-input">
+      <ion-input [(ngModel)]="code" inputmode="numeric" maxlength="10" placeholder="Kood"></ion-input>
+    </ion-item>
+
+    @if (message) { <ion-text><p class="error">{{ message }}</p></ion-text> }
+
+    <ion-button class="form-button" expand="block" [disabled]="loading || code.length < 6" (click)="verify()">
+      Kinnita
+    </ion-button>
+    <ion-button fill="clear" (click)="resend()">Saada uus kood</ion-button>
+  </div>
+</ion-content>

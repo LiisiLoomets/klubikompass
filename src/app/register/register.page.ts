@@ -7,10 +7,10 @@ import {
   IonInput,
   IonText,
   IonButton,
+  IonCheckbox,
 } from '@ionic/angular/standalone';
 import { AuthService } from '@app/core/services/auth';
-import { SupabaseService } from '@app/core/services/supabase';
-import { Router } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 
 @Component({
   selector: 'app-register',
@@ -25,6 +25,8 @@ import { Router } from '@angular/router';
     IonInput,
     IonText,
     IonButton,
+    IonCheckbox,
+    RouterLink,
   ],
 })
 export class RegisterPage {
@@ -34,24 +36,16 @@ export class RegisterPage {
   username = '';
   errorMessage = '';
   loading = false;
+  ageConfirmed = false;
+  termsAccepted = false;
 
   constructor(
     private authService: AuthService,
-    private supabaseService: SupabaseService,
     private router: Router,
   ) {}
 
   private isValidUsername(username: string): boolean {
     return /^[a-zA-Z0-9_]+$/.test(username);
-  }
-
-  private isValidPassword(password: string): boolean {
-    return (
-      password.length >= 8 &&
-      /[A-Z]/.test(password) &&
-      /[a-z]/.test(password) &&
-      /[0-9]/.test(password)
-    );
   }
 
   async onRegister() {
@@ -78,62 +72,55 @@ export class RegisterPage {
       return;
     }
 
-    if (!this.isValidPassword(this.password)) {
-      this.errorMessage =
-        'Parool peab olema vähemalt 8 tähemärki ning sisaldama suur- ja väiketähte ning numbrit';
-      return;
-    }
-
     if (this.password !== this.confirmPassword) {
       this.errorMessage = 'Paroolid ei kattu';
       return;
     }
 
+    if (!this.ageConfirmed) {
+      this.errorMessage = 'Kasutamiseks pead olema vähemalt 18-aastane';
+      return;
+    }
+
     this.loading = true;
 
-    const { data: existingUser } = await this.supabaseService.client
-      .from('users')
-      .select('id')
-      .eq('username', this.username)
-      .maybeSingle();
+    if (!this.ageConfirmed) {
+      this.errorMessage = 'Kasutamiseks pead olema vähemalt 18-aastane';
+      return;
+    }
+    
+    if (!this.termsAccepted) {
+      this.errorMessage = 'Palun nõustu tingimustega';
+      return;
+    }
 
-    if (existingUser) {
+    this.loading = true;
+
+    const { data: available } = await this.authService.usernameAvailable(
+      this.username,
+    );
+    if (available === false) {
       this.loading = false;
       this.errorMessage = 'Kasutajanimi on juba kasutusel';
       return;
     }
 
-    const { data, error } = await this.authService.register(
+    const { error } = await this.authService.register(
       this.email,
       this.password,
+      this.username,
     );
+    this.loading = false;
 
-    if (error || !data.user) {
-      this.loading = false;
+    if (error) {
+      console.error('Signup failed:', error.code, error.message);
       this.errorMessage = 'Registreerimine ebaõnnestus. Proovi uuesti.';
       return;
     }
 
-    const { error: profileError } = await this.supabaseService.client
-      .from('users')
-      .insert({
-        id: data.user.id,
-        username: this.username,
-      });
-
-    this.loading = false;
-
-    if (profileError) {
-      if (profileError.code === '23505') {
-        this.errorMessage = 'Kasutajanimi on juba kasutusel';
-      } else {
-        this.errorMessage =
-          'Konto loodi, kuid profiili salvestamine ebaõnnestus.';
-      }
-      return;
-    }
-
-    this.router.navigateByUrl('/', { replaceUrl: true });
+    this.router.navigate(['/verify-email'], {
+      queryParams: { email: this.email },
+    });
   }
 
   goToLogin() {

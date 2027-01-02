@@ -50,8 +50,13 @@ export class AppComponent {
       )
       .subscribe((event) => {
         const url = event.urlAfterRedirects;
-        this.menuEnabled =
-          !url.startsWith('/login') && !url.startsWith('/register');
+        this.menuEnabled = ![
+          '/login',
+          '/register',
+          '/verify-email',
+          '/forgot-password',
+          '/disclaimer',
+        ].some((path) => url.startsWith(path));
       });
   }
 
