@@ -54,13 +54,36 @@
         </ion-item>
       </div>
 
+      <ion-checkbox
+        labelPlacement="end"
+        justify="start"
+        [(ngModel)]="ageConfirmed"
+        name="age"
+      >
+        Olen vähemalt 18-aastane
+      </ion-checkbox>
+      <ion-checkbox
+        labelPlacement="end"
+        justify="start"
+        [(ngModel)]="termsAccepted"
+        name="terms"
+      >
+        Nõustun tingimustega
+      </ion-checkbox>
+      <p><a routerLink="/disclaimer">Loe tingimusi</a></p>
+
       @if (errorMessage){
-        <ion-text color="danger">
-          <p class="error">{{ errorMessage }}</p>
-        </ion-text>
+      <ion-text color="danger">
+        <p class="error">{{ errorMessage }}</p>
+      </ion-text>
       }
 
-      <ion-button class="form-button" expand="block" type="submit" [disabled]="loading">
+      <ion-button
+        class="form-button"
+        expand="block"
+        type="submit"
+        [disabled]="loading"
+      >
         @if (loading) { Laadimine... } @else { Loo konto }
       </ion-button>
     </form>

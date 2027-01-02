@@ -21,7 +21,6 @@ export const routes: Routes = [
   },
   {
     path: 'disclaimer',
-    canActivate: [authGuard],
     loadComponent: () =>
       import('./disclaimer/disclaimer.page').then((m) => m.DisclaimerPage),
   },
@@ -51,5 +50,19 @@ export const routes: Routes = [
     canActivate: [authGuard],
     loadComponent: () =>
       import('./settings/settings.page').then((m) => m.SettingsPage),
+  },
+  {
+    path: 'verify-email',
+    canActivate: [guestGuard],
+    loadComponent: () =>
+      import('./verify-email/verify-email.page').then((m) => m.VerifyEmailPage),
+  },
+  {
+    path: 'forgot-password',
+    canActivate: [guestGuard],
+    loadComponent: () =>
+      import('./forgot-password/forgot-password.page').then(
+        (m) => m.ForgotPasswordPage,
+      ),
   },
 ];

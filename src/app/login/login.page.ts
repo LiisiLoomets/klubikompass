@@ -1,9 +1,15 @@
 import { Component } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { IonContent, IonInput, IonItem, IonText, IonButton } from '@ionic/angular/standalone';
+import {
+  IonContent,
+  IonInput,
+  IonItem,
+  IonText,
+  IonButton,
+} from '@ionic/angular/standalone';
 import { AuthService } from '@app/core/services/auth';
-import { Router } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 
 @Component({
   selector: 'app-login',
@@ -17,8 +23,9 @@ import { Router } from '@angular/router';
     IonItem,
     IonInput,
     IonText,
-    IonButton
-],
+    IonButton,
+    RouterLink,
+  ],
 })
 export class LoginPage {
   email = '';
@@ -46,6 +53,13 @@ export class LoginPage {
     this.loading = false;
 
     if (error) {
+      if (error.code === 'email_not_confirmed') {
+        await this.authService.resendCode(this.email);
+        this.router.navigate(['/verify-email'], {
+          queryParams: { email: this.email },
+        });
+        return;
+      }
       this.errorMessage = 'Vale e-post või parool';
       return;
     }
