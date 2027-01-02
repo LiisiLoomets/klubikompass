@@ -102,4 +102,48 @@ export class ProfileService {
     if (!data.user) throw new Error('Not logged in');
     return data.user.id;
   }
+
+  async changeUsername(username: string): Promise<'ok' | 'taken'> {
+    const userId = await this.getUserId();
+
+    const { data, error } = await this.client
+      .from('users')
+      .update({ username })
+      .eq('id', userId)
+      .select('id');
+
+    if (error?.code === '23505') return 'taken';
+    if (error || !data?.length) {
+      throw error ?? new Error('Username was not changed');
+    }
+    return 'ok';
+  }
+
+  async deleteMyAccount(): Promise<void> {
+    const userId = await this.getUserId();
+
+    await this.removeFolder('check-in-photos', userId);
+    await this.removeFolder(AVATAR_BUCKET, userId);
+
+    const { error } = await this.client.rpc('delete_my_account');
+    if (error) throw error;
+
+    await this.client.auth.signOut({ scope: 'local' });
+  }
+
+  private async removeFolder(bucket: string, folder: string): Promise<void> {
+    const storage = this.client.storage.from(bucket);
+
+    while (true) {
+      const { data, error } = await storage.list(folder, { limit: 100 });
+      if (error) throw error;
+      if (!data?.length) return;
+
+      const { data: removed, error: removeError } = await storage.remove(
+        data.map((file) => `${folder}/${file.name}`),
+      );
+      if (removeError) throw removeError;
+      if (!removed?.length) throw new Error(`Could not empty ${bucket}`);
+    }
+  }
 }

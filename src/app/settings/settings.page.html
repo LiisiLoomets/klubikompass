@@ -1,0 +1,51 @@
+<ion-header>
+  <ion-toolbar>
+    <ion-buttons slot="start">
+      <ion-back-button defaultHref="/tabs/home"></ion-back-button>
+    </ion-buttons>
+    <ion-title>Sätted</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content>
+  <div class="page card-stack">
+
+    <section class="card">
+      <h2 class="card-title"><i class="fa-regular fa-user"></i> Kasutajanimi</h2>
+
+      <ion-item class="form-input">
+        <ion-input [(ngModel)]="newUsername" name="username" maxlength="20"></ion-input>
+      </ion-item>
+
+      @if (errorMessage) {
+        <ion-text color="danger">
+          <p class="error">{{ errorMessage }}</p>
+        </ion-text>
+      }
+
+      <ion-button
+        class="form-button"
+        expand="block"
+        [disabled]="saving || !username || newUsername.trim() === username"
+        (click)="saveUsername()">
+        @if (saving) { Salvestan... } @else { Salvesta }
+      </ion-button>
+    </section>
+
+    <section class="card">
+      <h2 class="card-title"><i class="fa-solid fa-triangle-exclamation"></i> Konto kustutamine</h2>
+      <p class="hint">Kustutamist ei saa tagasi võtta.</p>
+
+      <ion-button
+        class="form-button"
+        expand="block"
+        fill="outline"
+        color="danger"
+        [disabled]="deleting || !username"
+        (click)="deleteAccount()">
+        @if (deleting) { Kustutan... } @else { Kustuta konto }
+      </ion-button>
+    </section>
+
+  </div>
+</ion-content>

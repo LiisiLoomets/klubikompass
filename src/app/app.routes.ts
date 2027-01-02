@@ -46,4 +46,10 @@ export const routes: Routes = [
         (m) => m.FriendProfilePage,
       ),
   },
+  {
+    path: 'settings',
+    canActivate: [authGuard],
+    loadComponent: () =>
+      import('./settings/settings.page').then((m) => m.SettingsPage),
+  },
 ];
