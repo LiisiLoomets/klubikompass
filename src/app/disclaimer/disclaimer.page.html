@@ -3,7 +3,7 @@
     <ion-buttons slot="start">
       <ion-back-button defaultHref="/register"></ion-back-button>
     </ion-buttons>
-    <ion-title>Disclaimer</ion-title>
+    <ion-title>Tingimused</ion-title>
   </ion-toolbar>
 </ion-header>
 
@@ -11,16 +11,16 @@
   <ion-list>
     <ion-item lines="none">
       <ion-label>
-        <h2>🔞 Vanusepiirang</h2>
+        <h2>Vanusepiirang</h2>
         <ul>
-          <li>See rakendus on mõeldud ainult kasutajatele, kes on vähemalt 18-aastased (või 21+, sõltuvalt kohaliku alkoholi tarbimise seaduslikust vanusest).</li>
+          <li>Rakendus on mõeldud ainult vähemalt 18-aastastele.</li>
         </ul>
       </ion-label>
     </ion-item>
 
     <ion-item lines="none">
       <ion-label>
-        <h2>🍻 Tarbi Alkoholi Vastutustundlikult</h2>
+        <h2>Tarbi Alkoholi Vastutustundlikult</h2>
         <ul>
           <li>Me ei soodusta ega julgusta liigset alkoholitarbimist.</li>
           <li>Tarbi alkoholi alati mõõdukalt ja joo palju vett!</li>
@@ -30,42 +30,76 @@
 
     <ion-item lines="none">
       <ion-label>
-        <h2>📍 Asukohad</h2>
-        <ul>
-          <li>Kõik andmed baaride, klubide ja pubide kohta on kasutajate loodud või avalikest allikatest kogutud.</li>
-          <li>Rakendus ei taga täpsust, täielikkust ega saadavust loetletud kohtade osas.</li>
-        </ul>
-      </ion-label>
-    </ion-item>
-
-    <ion-item lines="none">
-      <ion-label>
-        <h2>📷 Kasutaja Loodud Sisu</h2>
-        <ul>
-          <li>Kasutajad vastutavad ise oma üleslaetud fotode ja kommentaaride eest.</li>
-          <li>Ära postita solvavat, ebaseaduslikku või autoriõigustega kaitstud sisu.</li>
-        </ul>
-      </ion-label>
-    </ion-item>
-
-    <ion-item lines="none">
-      <ion-label>
-        <h2>📝 Andmete Täpsus</h2>
-        <ul>
-          <li>Sinu isiklikud märkmed ja registreerimised salvestatakse sinu mugavuseks.</li>
-        </ul>
-      </ion-label>
-    </ion-item>
-
-    <ion-item lines="none">
-      <ion-label>
-        <h2>📱 Piiratud Vastutus</h2>
+        <h2>Asukohad</h2>
         <ul>
           <li>
-            Rakendus on kättesaadav „nagu on" põhimõttel, ilma garantiideta. Me ei vastuta:
+            Baaride, klubide ja pubide andmed pärinevad OpenStreetMapist.
+            Kasutajad võivad lisada ka oma kohti.
+          </li>
+          <li>
+            Andmed võivad olla vananenud või puudulikud, näiteks võib koht olla
+            suletud.
+          </li>
+        </ul>
+      </ion-label>
+    </ion-item>
+
+    <ion-item lines="none">
+      <ion-label>
+        <h2>Sinu postitused</h2>
+        <ul>
+          <li>Vastutad ise oma fotode ja märkmete eest.</li>
+          <li>
+            Ära postita solvavat, ebaseaduslikku või autoriõigusi rikkuvat sisu.
+          </li>
+          <li>Ära postita teistest inimestest pilte ilma nende nõusolekuta.</li>
+        </ul>
+      </ion-label>
+    </ion-item>
+
+    <ion-item lines="none">
+      <ion-label>
+        <h2>Sinu andmed</h2>
+        <ul>
+          <li>
+            Salvestame sinu e-posti, kasutajanime, profiilipildi, check-in'id,
+            fotod, bucket listi ja sõbrad. Andmeid hoitakse Supabase'i teenuses.
+          </li>
+          <li>
+            Sinu check-in'e (koht, kuupäev, foto, tuju, joogid ja märkmed)
+            näevad sina ja sinu sõbrad.
+          </li>
+          <li>
+            Kasutajanime ja profiilipilti näevad otsingus kõik sisselogitud
+            kasutajad. Profiilipildi lingi saab avada igaüks, kellel see link
+            on.
+          </li>
+          <li>
+            Asukohta kasutatakse lähedal olevate kohtade näitamiseks. Sinu
+            liikumist me ei salvesta.
+          </li>
+          <li>Konto ja andmed saad kustutada sätete lehel.</li>
+          <li>Küsimused: sinu-aadress@gmail.com</li>
+        </ul>
+      </ion-label>
+    </ion-item>
+
+    <ion-item lines="none">
+      <ion-label>
+        <h2>Piiratud Vastutus</h2>
+        <ul>
+          <li>
+            Rakendus on kättesaadav „nagu on" põhimõttel, ilma garantiideta. Me
+            ei vastuta:
             <ul class="sublist">
-              <li>Vigastuste, kahjude või kulude eest, mis tulenevad rakenduse kasutamisest</li>
-              <li>Probleemide eest, mis on põhjustatud kolmandate osapoolte teenustest või kohtadest</li>
+              <li>
+                Vigastuste, kahjude või kulude eest, mis tulenevad rakenduse
+                kasutamisest
+              </li>
+              <li>
+                Probleemide eest, mis on põhjustatud kolmandate osapoolte
+                teenustest või kohtadest
+              </li>
             </ul>
           </li>
         </ul>
@@ -74,11 +108,19 @@
 
     <ion-item lines="none">
       <ion-label>
-        <h2>🛡️ Safety First</h2>
+        <h2>Ohutus</h2>
         <ul>
-          <li>Ära kasuta rakendust autoroolis, jalgrattal või ohtlikes olukordades.</li>
-          <li>Ole ettevaatlik, kui suhtled võõrastega või jagad oma asukohta.</li>
-          <li>Ära jäta oma jooki järelevalveta! Ära võta vastu tundmatult isikult pakutud aineid ega jooke!</li>
+          <li>
+            Ära kasuta rakendust autoroolis, jalgrattal või ohtlikes
+            olukordades.
+          </li>
+          <li>
+            Ole ettevaatlik, kui suhtled võõrastega või jagad oma asukohta.
+          </li>
+          <li>
+            Ära jäta oma jooki järelevalveta! Ära võta vastu tundmatult isikult
+            pakutud aineid ega jooke!
+          </li>
         </ul>
       </ion-label>
     </ion-item>
