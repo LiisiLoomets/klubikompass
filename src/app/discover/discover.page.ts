@@ -247,8 +247,8 @@ export class DiscoverPage implements OnInit, AfterViewInit {
   private buildPopupHtml(place: Place, isSaved: boolean): string {
     return `
       <div style="display:flex;flex-direction:column;gap:4px;min-width:180px;">
-        <strong>${place.name}</strong>
-        <small>${place.type}</small>
+        <strong>${this.escapeHtml(place.name)}</strong>
+        <small>${this.escapeHtml(place.type)}</small>
         <button id="bucket-btn-${place.id}" ${isSaved ? 'disabled' : ''} style="margin-top:4px;padding:6px;border:none;border-radius:6px;background:var(--ion-color-primary);color:white;font-weight:600;">
           ${isSaved ? 'Lisatud ✓' : 'Lisa bucket listi'}
         </button>
@@ -270,5 +270,11 @@ export class DiscoverPage implements OnInit, AfterViewInit {
     } catch (err) {
       console.error('Failed to add to bucket list:', err);
     }
+  }
+
+  private escapeHtml(text: string): string {
+    const div = document.createElement('div');
+    div.textContent = text;
+    return div.innerHTML;
   }
 }
